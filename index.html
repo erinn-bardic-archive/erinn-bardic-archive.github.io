@@ -14,7 +14,14 @@
 <meta property="og:description" content="유튜브·음원·MIDI를 마비노기 모바일 MML 악보로 무료 변환">
 <meta property="og:url" content="https://erinn-bardic-archive.github.io/">
 <meta property="og:locale" content="ko_KR">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="https://erinn-bardic-archive.github.io/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="에린 음유시가 아카이브 - 마비노기 모바일 MML 악보 변환기">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="google-site-verification" content="xASTg79CL9AhQX3IRzz8MOtFukPs3O7Yh-j0QR0YBRI">
 <meta name="naver-site-verification" content="ffb847c830130bce4a2f48f721b1378a8c0c80aa">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -321,6 +328,10 @@
         <label class="chk"><input type="checkbox" id="dyn"><span>음 세기(강약)를 볼륨에 반영해요 (글자수 증가)</span></label>
         <label class="chk audio-only"><input type="checkbox" id="melodia"><span>세밀 분석 — 길게 이어지는 음을 더 찾아요 (분석이 느려질 수 있음)</span></label>
       </div>
+      <div class="row" style="margin-top:12px">
+        <button class="btn" type="button" id="resetOpts">설정 처음으로 되돌리기</button>
+        <span class="hint" style="margin:0">바꾼 설정은 이 브라우저에 기억돼요. 곡마다 다른 템포와 조옮김은 기억하지 않아요.</span>
+      </div>
     </details>
   </div>
 
@@ -369,6 +380,11 @@
       <li>AI 채보는 원곡 그대로보다 <b>피아노 커버 / 오르골 / 기타 커버</b> 영상에서 훨씬 잘 돼요. 드럼과 보컬이 섞인 원곡은 음이 지저분해질 수 있어요.</li>
       <li>템포가 어긋나 들리면 원곡 BPM을 직접 입력해 보세요. MIDI 파일이 있다면 MIDI가 가장 정확해요.</li>
       <li>개인 연주용으로만 사용하고, 만든 악보를 공유할 땐 원곡 저작권을 존중해 주세요.</li>
+    </ul>
+    <h4>업데이트 내역</h4>
+    <ul>
+      <li><b>2026-12-25</b> 세부 설정을 기억해요. 휴대폰에서는 <b>음원 파일</b> 탭이 먼저 열려요. MIDI로 만든 악보를 저장하면 파일 이름이 MIDI 이름과 같게 나와요.</li>
+      <li><b>2026-11-13</b> 유튜브 추출 중 멈춤과 무음을 더 잘 걸러내요. 화면 녹화한 영상 파일도 올릴 수 있어요.</li>
     </ul>
   </div>
 </div>
@@ -441,7 +457,7 @@ function renderChords() {
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'chord' + (n === state.tracks ? ' on' : '');
     b.innerHTML = n + (CHORD_LABELS[n] ? `<small>${CHORD_LABELS[n]}</small>` : '');
-    b.onclick = () => { state.tracks = n; $('chordValue').textContent = n; renderChords(); };
+    b.onclick = () => { state.tracks = n; $('chordValue').textContent = n; renderChords(); saveOpts(); };
     box.appendChild(b);
   }
 }
@@ -456,6 +472,40 @@ function midiName(m) { return `${NOTE_LABEL[m % 12]}${Math.floor(m / 12) - 1} (o
   }
   lo.value = '36'; hi.value = String(MAX_MIDI);
 })();
+
+/* =========================================================
+   설정 기억하기 (이 브라우저에만 저장, 곡마다 다른 템포·조옮김은 제외)
+   ========================================================= */
+const OPTS_KEY = 'erinnOpts';
+const SAVED_VALUES = ['grid', 'volMel', 'volAcc', 'charLimit', 'sens', 'lowNote', 'highNote'];
+const SAVED_CHECKS = ['fit', 'pad', 'dyn', 'melodia'];
+function collectOpts() {
+  const o = { tracks: state.tracks };
+  SAVED_VALUES.forEach(id => { o[id] = $(id).value; });
+  SAVED_CHECKS.forEach(id => { o[id] = $(id).checked; });
+  return o;
+}
+function applyOpts(o) {
+  if (Number.isInteger(o.tracks) && o.tracks >= 1 && o.tracks <= MAX_TRACKS) {
+    state.tracks = o.tracks; $('chordValue').textContent = o.tracks; renderChords();
+  }
+  SAVED_VALUES.forEach(id => {
+    const el = $(id), v = o[id];
+    if (typeof v !== 'string' || !v) return;
+    if (el.tagName === 'SELECT') { if ([...el.options].some(x => x.value === v)) el.value = v; }
+    else if (+v >= +el.min && +v <= +el.max) el.value = v;
+  });
+  SAVED_CHECKS.forEach(id => { if (typeof o[id] === 'boolean') $(id).checked = o[id]; });
+}
+function saveOpts() { try { localStorage.setItem(OPTS_KEY, JSON.stringify(collectOpts())); } catch (e) {} }
+const DEFAULT_OPTS = collectOpts();
+try { applyOpts(JSON.parse(localStorage.getItem(OPTS_KEY)) || {}); } catch (e) {}
+[...SAVED_VALUES, ...SAVED_CHECKS].forEach(id => $(id).addEventListener('change', saveOpts));
+$('resetOpts').addEventListener('click', () => {
+  applyOpts(DEFAULT_OPTS);
+  $('bpm').value = ''; $('transpose').value = '0';
+  try { localStorage.removeItem(OPTS_KEY); } catch (e) {}
+});
 
 /* =========================================================
    유튜브
@@ -1394,11 +1444,11 @@ function finish(raw, opts) {
       <textarea rows="3" readonly></textarea>`;
     d.querySelector('textarea').value = p;
     const b = d.querySelector('button');
-    b.onclick = () => copyText(p, b, '복사 완료!');
+    b.onclick = () => copyText(p, b, '복사 완료!', true);
     box.appendChild(d);
   });
   // 통계: 악보를 만든 횟수 (방문자 정보는 보내지 않음)
-  try { if (window.goatcounter && goatcounter.count) goatcounter.count({ path: 'event-mml-convert-' + state.source, title: '악보 만들기 (' + state.source + ')', event: true }); } catch (e) {}
+  countEvent('mml-convert-' + state.source, '악보 만들기 (' + state.source + ')');
   $('result').style.display = 'block';
   $('result').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
@@ -1406,7 +1456,11 @@ function finish(raw, opts) {
 /* =========================================================
    복사 / 저장 / 미리 듣기
    ========================================================= */
-async function copyText(text, btn, okMsg) {
+// 통계: 버튼을 쓴 횟수만 셈 (곡 정보·악보 내용은 보내지 않음)
+function countEvent(name, title) {
+  try { if (window.goatcounter && goatcounter.count) goatcounter.count({ path: 'event-' + name, title, event: true }); } catch (e) {}
+}
+async function copyText(text, btn, okMsg, isPart) {
   let ok = false;
   try { await navigator.clipboard.writeText(text); ok = true; }
   catch (e) {
@@ -1415,6 +1469,7 @@ async function copyText(text, btn, okMsg) {
     try { ok = document.execCommand('copy'); } catch (e2) {}
     ta.remove();
   }
+  if (ok) countEvent(isPart ? 'mml-copy-part' : 'mml-copy-all', isPart ? '파트 복사' : '악보 전체 복사');
   const old = btn.textContent;
   btn.textContent = ok ? okMsg : '복사 실패 — 직접 선택해 복사해 주세요';
   btn.classList.add(ok ? 'ok' : 'red');
@@ -1424,6 +1479,7 @@ $('copyAll').addEventListener('click', () => state.last && copyText(state.last.f
 $('dlBtn').addEventListener('click', () => {
   if (!state.last) return;
   downloadBlob(new Blob([state.last.full + '\n'], { type: 'text/plain;charset=utf-8' }), baseName() + '.txt');
+  countEvent('mml-save-txt', '악보 저장 (.txt)');
 });
 
 let player = null;
@@ -1449,6 +1505,7 @@ function play() {
   });
   player = { ctx, timer: setTimeout(stopPlay, (end + 0.6) * 1000) };
   $('playBtn').textContent = '■ 정지';
+  countEvent('mml-play', '미리 듣기');
 }
 function stopPlay() {
   if (!player) return;
@@ -1596,6 +1653,7 @@ function baseName() {
   const n = [$('artist').value.trim(), $('title').value.trim()].filter(Boolean).join(' - ');
   if (n) return n;
   if (state.source === 'youtube') { const id = ytId($('ytUrl').value); return id ? 'youtube_' + id : 'youtube_audio'; }
+  if (state.source === 'midi') return state.midi ? state.midi.fileName.replace(/\.[^.]+$/, '') : 'midi';
   return state.audioFile ? state.audioFile.name.replace(/\.[^.]+$/, '') : 'audio';
 }
 async function encodeMp3(buf, a, b, onProgress) {
@@ -1624,6 +1682,7 @@ $('mp3Btn').addEventListener('click', async () => {
   try {
     const blob = await encodeMp3(buf, a, b, (p) => { btn.textContent = `MP3 변환 중… ${Math.round(p * 100)}%`; });
     downloadBlob(blob, baseName() + '.mp3');
+    countEvent('mp3-save', '구간 저장 (.mp3)');
     btn.textContent = 'MP3 저장 완료!';
   } catch (e) {
     showError(e.message || String(e)); btn.textContent = old;
@@ -1642,6 +1701,9 @@ function showProgress(on, text, frac) {
 }
 function showError(msg) { const e = $('err'); e.textContent = msg; e.style.display = 'block'; }
 function hideError() { $('err').style.display = 'none'; }
+
+// 휴대폰·태블릿은 탭 소리 추출이 안 되므로 음원 파일 탭을 먼저 보여줌
+if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)) setSource('audio');
 
 // 테스트/디버그용 노출
 window.MML = { refreshEditor, encodeMp3, parseMidi, framesToNotes, estimateTempo, quantizeNotes, allocate, buildScore, renderTrack, parseMML, parseTrack, splitLen, finish, readOpts, state };
