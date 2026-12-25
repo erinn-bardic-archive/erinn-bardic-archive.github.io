@@ -125,8 +125,12 @@
   .cnt{font-size:12px;color:var(--muted)}
   .cnt.over{color:var(--red);font-weight:700}
   .help{margin-top:26px;font-size:13px;color:var(--muted)}
-  .help h4{color:#e5e7eb;margin:16px 0 6px;font-size:14px}
-  .help ul{margin:0;padding-left:18px}
+  .help details{border-top:1px solid var(--line)}
+  .help summary{color:#e5e7eb;font-size:14px;font-weight:700;padding:12px 2px;cursor:pointer}
+  .help summary:hover{color:#fcd34d}
+  .help ul{margin:0;padding:0 0 14px 18px}
+  .help-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:14px}
+  .help-foot .btn{text-decoration:none}
   .help li{margin:3px 0}
   .wave-wrap{position:relative;height:110px;margin-top:12px;background:#0b0b12;border:1px solid var(--line);border-radius:10px;overflow:hidden;cursor:crosshair;touch-action:none;user-select:none}
   .wave-wrap canvas{width:100%;height:100%;display:block}
@@ -363,33 +367,32 @@
   </div>
 
   <div class="help">
-    <h4>인게임에 넣는 방법</h4>
+    <details id="helpPaste"><summary>인게임에 넣는 방법</summary>
     <ul>
       <li><b>전체 복사</b> → 마비노기 모바일 작곡 화면에서 <b>'클립보드에서 읽기'</b>를 누르면 모든 파트가 한 번에 들어가요.</li>
       <li>파트마다 넣고 싶다면 아래 각 파트의 <b>복사</b> 버튼을 쓰세요.</li>
-    </ul>
-    <h4>합주 팁</h4>
+    </ul></details>
+    <details><summary>합주 팁</summary>
     <ul>
       <li>처음 연주를 시작한 사람이 N화음 악기를 들면 앞에서부터 N개 파트를 가져가고, 이후 합류하는 사람은 다음 파트를 1개씩 가져가요.</li>
       <li>6파트를 모두 연주하려면: 3화음 악기로 시작(멜로디+화음1+화음2) + 합주자 3명(화음3·4·5).</li>
       <li>7파트 이상은 악보가 2장으로 나뉘어요. 악보 1과 악보 2를 각각 다른 사람이 등록해서 동시에 연주를 시작하면 12파트까지 합주할 수 있어요.</li>
       <li>같은 악기가 같은 음을 동시에 내면 소리가 끊길 수 있어요. 파트마다 다른 악기를 쓰면 좋아요.</li>
-    </ul>
-    <h4>정확도를 높이려면</h4>
+    </ul></details>
+    <details><summary>정확도를 높이려면</summary>
     <ul>
       <li>AI 채보는 원곡 그대로보다 <b>피아노 커버 / 오르골 / 기타 커버</b> 영상에서 훨씬 잘 돼요. 드럼과 보컬이 섞인 원곡은 음이 지저분해질 수 있어요.</li>
       <li>템포가 어긋나 들리면 원곡 BPM을 직접 입력해 보세요. MIDI 파일이 있다면 MIDI가 가장 정확해요.</li>
-      <li>개인 연주용으로만 사용하고, 만든 악보를 공유할 땐 원곡 저작권을 존중해 주세요.</li>
-    </ul>
-    <h4>후기 및 의견</h4>
-    <ul>
-      <li>써 본 후기, 오류, 바라는 기능은 <a href="feedback.html" style="color:#fbbf24;font-weight:700">후기 및 의견</a> 페이지에서 보내 주세요.</li>
-    </ul>
-    <h4>업데이트 내역</h4>
+    </ul></details>
+    <details><summary>업데이트 내역</summary>
     <ul>
       <li><b>2026-12-25</b> 세부 설정을 기억해요. 휴대폰에서는 <b>음원 파일</b> 탭이 먼저 열려요. MIDI로 만든 악보를 저장하면 파일 이름이 MIDI 이름과 같게 나와요. <b>후기 및 의견</b> 페이지가 생겼어요.</li>
       <li><b>2026-11-13</b> 유튜브 추출 중 멈춤과 무음을 더 잘 걸러내요. 화면 녹화한 영상 파일도 올릴 수 있어요.</li>
-    </ul>
+    </ul></details>
+    <div class="help-foot">
+      <span>개인 연주용으로만 사용하고, 만든 악보를 공유할 땐 원곡 저작권을 존중해 주세요.</span>
+      <a class="btn" href="feedback.html">후기 및 의견 보내기</a>
+    </div>
   </div>
 </div>
 </div>
@@ -1454,6 +1457,7 @@ function finish(raw, opts) {
   // 통계: 악보를 만든 횟수 (방문자 정보는 보내지 않음)
   countEvent('mml-convert-' + state.source, '악보 만들기 (' + state.source + ')');
   $('result').style.display = 'block';
+  $('helpPaste').open = true; // 악보가 나오면 넣는 방법을 펼쳐 줌
   $('result').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
