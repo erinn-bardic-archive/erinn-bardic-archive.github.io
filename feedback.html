@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>후기 및 의견 - 에린 음유시가 아카이브</title>
+<meta name="description" content="에린 음유시가 아카이브를 써 본 후기, 오류, 바라는 기능을 보내 주세요.">
+<link rel="canonical" href="https://erinn-bardic-archive.github.io/feedback.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="에린 음유시가 아카이브">
+<meta property="og:title" content="후기 및 의견 - 에린 음유시가 아카이브">
+<meta property="og:description" content="써 본 후기, 오류, 바라는 기능을 보내 주세요.">
+<meta property="og:url" content="https://erinn-bardic-archive.github.io/feedback.html">
+<meta property="og:image" content="https://erinn-bardic-archive.github.io/og-image.png">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#1a1a24;--card:rgba(30,30,42,.92);--line2:#3a3a4f;--text:#e2e8f0;--muted:#94a3b8;--dim:#64748b;--gold:#ffd700;--amber:#f59e0b;--amber-soft:rgba(245,158,11,.15)}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:'Noto Sans KR',system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.55;min-height:100vh;display:flex;flex-direction:column}
+  header{border-bottom:1px solid #1f2937;background:rgba(17,24,39,.85)}
+  .wrap{max-width:900px;margin:0 auto;padding:0 16px}
+  .hdr{display:flex;justify-content:space-between;align-items:center;padding-top:14px;padding-bottom:14px;gap:8px}
+  .logo{font-size:18px;font-weight:700;color:var(--text);text-decoration:none}
+  .logo span{color:var(--gold);text-shadow:0 0 8px rgba(255,215,0,.4)}
+  .badge{font-size:11px;background:var(--amber-soft);color:#fbbf24;border:1px solid rgba(245,158,11,.3);padding:3px 10px;border-radius:99px;white-space:nowrap}
+  main{flex:1;padding:24px 0 40px}
+  .card{background:var(--card);border:1px solid rgba(255,215,0,.15);border-radius:18px;padding:24px;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+  @media(max-width:640px){.card{padding:18px}}
+  h1{margin:0 0 6px;font-size:22px;text-align:center}
+  .lead{margin:0;color:var(--muted);font-size:14px;text-align:center}
+  ul{margin:18px 0 0;padding-left:18px;color:var(--muted);font-size:13px}
+  li{margin:3px 0}
+  b{color:#e5e7eb}
+  .btn{display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line2);background:#252535;color:#e5e7eb;border-radius:10px;padding:9px 14px;font-size:13px;font-weight:700;text-decoration:none}
+  .btn:hover{border-color:#64748b}
+  a:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+  .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+  iframe{display:block;width:100%;height:1800px;margin-top:14px;border:1px solid var(--line2);border-radius:12px;background:#fff}
+  .wait{margin-top:18px;font-size:14px;color:#fcd34d;background:rgba(120,53,15,.25);border:1px solid rgba(180,83,9,.5);border-radius:10px;padding:12px;text-align:center}
+  [hidden]{display:none!important}
+  footer{border-top:1px solid #111827;background:rgba(3,7,18,.6);text-align:center;padding:14px;font-size:12px;color:var(--dim)}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap hdr">
+    <a class="logo" href="./"><span>♪</span> 에린 음유시가 아카이브</a>
+    <span class="badge">마비노기 모바일 전용</span>
+  </div>
+</header>
+<main>
+<div class="wrap">
+<div class="card">
+  <h1>후기 및 의견</h1>
+  <p class="lead">써 본 후기, 안 되는 기능, 있으면 좋을 기능을 편하게 남겨 주세요.</p>
+  <ul>
+    <li>보내 주신 글은 <b>운영자만</b> 봐요.</li>
+    <li>글은 구글 폼에 저장돼요. 이름, 연락처, 게임 계정 같은 <b>개인정보는 적지 말아 주세요</b>.</li>
+    <li>오류를 알려 주실 땐 쓰신 브라우저와 어떤 순서에서 멈췄는지 적어 주시면 고치기 쉬워요.</li>
+  </ul>
+  <div class="row">
+    <a class="btn" href="./">← 변환기로 돌아가기</a>
+    <a class="btn" id="openForm" target="_blank" rel="noopener" hidden>새 창에서 쓰기</a>
+  </div>
+  <p class="wait" id="wait">의견함을 준비하고 있어요. 조금만 기다려 주세요.</p>
+  <iframe id="form" title="후기 및 의견 구글 폼" hidden></iframe>
+</div>
+</div>
+</main>
+<footer>© 2026 에린 음유시가 아카이브. Designed for Mabinogi Mobile Players.</footer>
+<script>
+'use strict';
+// 구글 폼 주소를 따옴표 안에 넣으면 폼이 나와요. 예: https://docs.google.com/forms/d/e/…/viewform
+const FORM_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSd5nj8NKz9Df8SIGinGD_zPM41dJzBm82m8Gli5WLnwt08TZQ/viewform';
+const m = FORM_URL.match(/^https:\/\/docs\.google\.com\/forms\/d\/e\/[\w-]+\/viewform/);
+if (m) {
+  const form = document.getElementById('form'), open = document.getElementById('openForm');
+  form.src = m[0] + '?embedded=true'; form.hidden = false;
+  open.href = m[0]; open.hidden = false;
+  document.getElementById('wait').hidden = true;
+}
+</script>
+<!-- 방문자 통계 (GoatCounter, 쿠키 없음) -->
+<script data-goatcounter="https://erinn-bardic-archive.goatcounter.com/count"
+        async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
