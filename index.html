@@ -278,64 +278,67 @@
       <summary>세부 설정</summary>
       <div class="grid3" style="margin-top:12px">
         <div>
-          <label class="f" for="bpm">템포 (BPM)</label>
+          <label class="f" for="bpm">곡 빠르기 (BPM)</label>
           <input type="number" id="bpm" min="32" max="255" placeholder="자동">
-          <p class="hint" id="bpmHint">비워두면 자동으로 찾아요.</p>
+          <p class="hint" id="bpmHint">비워두면 자동으로 찾아요. 숫자가 클수록 빨라요.</p>
         </div>
         <div>
-          <label class="f" for="grid">박자 정밀도</label>
+          <label class="f" for="grid">박자를 얼마나 잘게 나눌까요?</label>
           <select id="grid">
-            <option value="8">8분음표 (짧은 악보)</option>
-            <option value="4" selected>16분음표 (권장)</option>
-            <option value="2">32분음표 (정밀, 글자 많음)</option>
+            <option value="8">단순하게 (악보가 짧아요)</option>
+            <option value="4" selected>보통 (추천)</option>
+            <option value="2">아주 잘게 (악보가 길어요)</option>
           </select>
         </div>
         <div>
-          <label class="f" for="transpose">조옮김 (반음)</label>
-          <input type="number" id="transpose" min="-24" max="24" step="1" value="0">
-          <p class="hint">12 = 한 옥타브 위</p>
+          <label class="f" for="transpose">옥타브 조절</label>
+          <input type="number" id="transpose" min="-24" max="24" step="12" value="0">
+          <p class="hint"><b>12</b>는 한 옥타브 높게, <b>-12</b>는 한 옥타브 낮게예요. 노래방 키처럼 조금만 바꾸려면 1이나 -1 같은 숫자를 직접 적어 주세요.</p>
         </div>
         <div>
-          <label class="f" for="volMel">멜로디 볼륨 (1~15)</label>
+          <label class="f" for="volMel">멜로디 소리 크기 (1~15)</label>
           <input type="number" id="volMel" min="1" max="15" value="13">
         </div>
         <div>
-          <label class="f" for="volAcc">화음 볼륨 (1~15)</label>
+          <label class="f" for="volAcc">화음(반주) 소리 크기 (1~15)</label>
           <input type="number" id="volAcc" min="1" max="15" value="10">
         </div>
         <div>
-          <label class="f" for="charLimit">파트당 글자수 상한</label>
+          <label class="f" for="charLimit">파트마다 최대 글자 수</label>
           <input type="number" id="charLimit" min="100" max="2400" value="2400">
+          <p class="hint">게임에는 2400자까지 들어가요.</p>
         </div>
       </div>
       <div class="grid3 audio-only" style="margin-top:12px">
         <div>
-          <label class="f" for="sens">AI 음 감지 민감도</label>
+          <label class="f" for="sens">소리를 얼마나 꼼꼼히 찾을까요?</label>
           <select id="sens">
-            <option value="low">낮음 (확실한 음만)</option>
-            <option value="mid" selected>보통</option>
-            <option value="high">높음 (작은 음까지)</option>
+            <option value="low">또렷한 소리만</option>
+            <option value="mid" selected>보통 (추천)</option>
+            <option value="high">작은 소리까지 모두</option>
           </select>
         </div>
         <div>
-          <label class="f" for="lowNote">가장 낮은 음</label>
+          <label class="f" for="lowNote">낮은 소리는 어디까지?</label>
           <select id="lowNote"></select>
+          <p class="hint">이보다 낮은 소리는 빼요.</p>
         </div>
         <div>
-          <label class="f" for="highNote">가장 높은 음</label>
+          <label class="f" for="highNote">높은 소리는 어디까지?</label>
           <select id="highNote"></select>
+          <p class="hint">이보다 높은 소리는 빼요.</p>
         </div>
       </div>
       <div style="margin-top:12px;display:grid;gap:8px">
-        <label class="chk"><input type="checkbox" id="fit" checked><span>글자수를 넘으면 상한에 맞게 곡 뒷부분을 자동으로 잘라요</span></label>
+        <label class="chk"><input type="checkbox" id="fit" checked><span>최대 글자 수를 넘으면 곡 뒷부분을 자동으로 잘라요</span></label>
         <label class="chk"><input type="checkbox" id="pad" checked><span>모든 파트 길이를 똑같이 맞춰요 (합주할 때 한 파트만 먼저 반복되는 문제 방지)</span></label>
-        <label class="chk"><input type="checkbox" id="dyn"><span>음 세기(강약)를 볼륨에 반영해요 (글자수 증가)</span></label>
-        <label class="chk audio-only"><input type="checkbox" id="ghost" checked><span>배음 때문에 잘못 잡힌 높은 음을 걸러요 (옥타브 화음이 빠져 들리면 꺼 보세요)</span></label>
+        <label class="chk"><input type="checkbox" id="dyn"><span>원곡처럼 크고 작은 소리를 살려요 (악보가 길어져요)</span></label>
+        <label class="chk audio-only"><input type="checkbox" id="ghost" checked><span>원곡에 없는데 잘못 잡힌 높은 소리를 걸러요 (화음이 빠져 들리면 꺼 보세요)</span></label>
         <label class="chk audio-only"><input type="checkbox" id="melodia"><span>세밀 분석 — 길게 이어지는 음을 더 찾아요 (분석이 느려질 수 있음)</span></label>
       </div>
       <div class="row" style="margin-top:12px">
         <button class="btn" type="button" id="resetOpts">설정 처음으로 되돌리기</button>
-        <span class="hint" style="margin:0">바꾼 설정은 이 브라우저에 기억돼요. 곡마다 다른 템포와 조옮김은 기억하지 않아요.</span>
+        <span class="hint" style="margin:0">바꾼 설정은 이 브라우저에 기억돼요. 곡마다 다른 빠르기와 옥타브 조절은 기억하지 않아요.</span>
       </div>
     </details>
   </div>
@@ -383,11 +386,11 @@
     <details><summary>정확도를 높이려면</summary>
     <ul>
       <li>AI 채보는 원곡 그대로보다 <b>피아노 커버 / 오르골 / 기타 커버</b> 영상에서 훨씬 잘 돼요. 드럼과 보컬이 섞인 원곡은 음이 지저분해질 수 있어요.</li>
-      <li>템포가 어긋나 들리면 원곡 BPM을 직접 입력해 보세요. MIDI 파일이 있다면 MIDI가 가장 정확해요.</li>
+      <li>박자가 어긋나 들리면 원곡의 빠르기(BPM)를 직접 입력해 보세요. MIDI 파일이 있다면 MIDI가 가장 정확해요.</li>
     </ul></details>
     <details><summary>업데이트 내역</summary>
     <ul>
-      <li><b>2026-12-26</b> 유튜브·음원 파일 변환이 더 정확해졌어요. 템포를 소수점까지 찾아 박자가 덜 밀리고, 배음 때문에 잘못 잡힌 높은 음을 걸러요.</li>
+      <li><b>2026-12-26</b> 유튜브·음원 파일 변환이 더 정확해졌어요. 박자가 덜 밀리고, 원곡에 없는데 잘못 잡힌 높은 소리를 걸러요. 세부 설정도 쉬운 말로 바꿨어요.</li>
       <li><b>2026-12-25</b> 세부 설정을 기억해요. 휴대폰에서는 <b>음원 파일</b> 탭이 먼저 열려요. MIDI로 만든 악보를 저장하면 파일 이름이 MIDI 이름과 같게 나와요. <b>후기 및 의견</b> 페이지가 생겼어요.</li>
       <li><b>2026-11-13</b> 유튜브 추출 중 멈춤과 무음을 더 잘 걸러내요. 화면 녹화한 영상 파일도 올릴 수 있어요.</li>
     </ul></details>
@@ -472,7 +475,8 @@ function renderChords() {
 }
 renderChords();
 
-function midiName(m) { return `${NOTE_LABEL[m % 12]}${Math.floor(m / 12) - 1} (o${Math.floor(m / 12) - 1}${NOTE_NAMES[m % 12]})`; }
+const RANGE_DESC = ['가장 낮음', '아주 낮음', '낮음', '보통', '조금 높음', '높음', '아주 높음'];
+function midiName(m) { const oct = Math.floor(m / 12) - 1; return `${oct}옥타브 ${NOTE_LABEL[m % 12]} · ${m === MAX_MIDI ? '가장 높음' : RANGE_DESC[oct - 1]}`; }
 (function fillRange() {
   const lo = $('lowNote'), hi = $('highNote');
   for (let m = MIN_MIDI; m <= MAX_MIDI; m += 1) {
@@ -1325,7 +1329,7 @@ function fromMidi(opts) {
   const tempo0 = M.tempos.length ? M.tempos[0].bpm : 120;
   const distinct = new Set(M.tempos.map(t => Math.round(t.bpm)));
   const bpm = opts.bpm || Math.round(Math.max(32, Math.min(255, tempo0)));
-  if (distinct.size > 1 && !opts.bpm) warnings.push(`곡 중간에 템포가 바뀌는 MIDI예요. 첫 템포(${bpm})로 고정해서 만들었어요.`);
+  if (distinct.size > 1 && !opts.bpm) warnings.push(`곡 중간에 빠르기가 바뀌는 MIDI예요. 첫 빠르기(${bpm})로 고정해서 만들었어요.`);
   const k = 16 / M.ppq; // tick → 64분 단위
   const notes = [];
   checked.forEach((ti, idx) => {
@@ -1363,12 +1367,12 @@ async function fromAudio(opts) {
   const lo = Math.min(opts.lowNote, opts.highNote), hi = Math.max(opts.lowNote, opts.highNote);
   notes = notes.filter(n => n.pitch >= lo && n.pitch <= hi);
   if (opts.ghost) notes = dropGhosts(notes);
-  if (!notes.length) { showError('음을 찾지 못했어요. 민감도를 "높음"으로 바꾸거나 음역 범위를 넓혀 보세요.'); return null; }
+  if (!notes.length) { showError('음을 찾지 못했어요. 세부 설정에서 "작은 소리까지 모두"를 고르거나, 낮은 소리와 높은 소리의 범위를 넓혀 보세요.'); return null; }
   const warnings = [];
   let bpm = opts.bpm, offset = 0;
   // 음표 위치는 소수점 템포로 계산하고, 악보에는 정수 템포를 적음 (뒤로 갈수록 박자가 밀리는 문제 방지)
   const est = estimateTempo(notes, bpm);
-  if (!bpm && !est.confident) warnings.push(`템포를 확실히 찾지 못해 ${est.bpm}으로 정했어요. 박자가 어색하면 원곡 BPM을 직접 입력해 보세요.`);
+  if (!bpm && !est.confident) warnings.push(`곡 빠르기를 확실히 찾지 못해 ${est.bpm}으로 정했어요. 박자가 어색하면 원곡의 빠르기(BPM)를 직접 입력해 보세요.`);
   bpm = est.bpm; offset = est.offset;
   const sec64 = 60 / est.exact / 16;
   let out = notes.map(n => ({ s: (n.start - offset) / sec64, e: (n.start + n.dur - offset) / sec64, p: fitRange(n.pitch, opts.transpose), v: n.vel }));
@@ -1410,7 +1414,7 @@ function finish(raw, opts) {
 
   const score = buildScore(trackEvs, { ...opts, bpm: raw.bpm });
   const sec64 = 60 / raw.bpm / 16;
-  if (score.cut) warnings.push(`글자수 상한(${opts.limit}자)에 맞추느라 앞부분 ${fmtTime(score.cutAt * sec64)}까지만 담았어요. (전체 ${fmtTime(score.totalEnd * sec64)}) 박자 정밀도를 8분음표로 바꾸거나 파트 수를 줄이면 더 길게 담을 수 있어요.`);
+  if (score.cut) warnings.push(`최대 글자 수(${opts.limit}자)에 맞추느라 앞부분 ${fmtTime(score.cutAt * sec64)}까지만 담았어요. (전체 ${fmtTime(score.totalEnd * sec64)}) 박자 나누기를 "단순하게"로 바꾸거나 파트 수를 줄이면 더 길게 담을 수 있어요.`);
   if (dropped > 0) warnings.push(`동시에 울리는 음이 많아 ${dropped}개 음은 뺐어요. 파트 수를 늘리면 더 많이 담겨요.`);
   const over = score.parts.filter(p => p.length > 2400).length;
   if (over) warnings.push(`2,400자를 넘는 파트가 ${over}개 있어요. 인게임에 붙여넣기가 안 될 수 있어요.`);
@@ -1421,7 +1425,7 @@ function finish(raw, opts) {
   const fulls = scores.map(ps => 'MML@' + ps.join(',') + ';');
   const full = fulls.join('\n');
   state.last = { full, fulls, parts: score.parts, bpm: raw.bpm };
-  if (raw.autoBpm) $('bpmHint').textContent = `자동으로 찾은 템포: ${raw.bpm}`;
+  if (raw.autoBpm) $('bpmHint').textContent = `자동으로 찾은 빠르기: ${raw.bpm}`;
   if (scores.length > 1) warnings.push(`게임 악보 1장에는 6파트까지만 들어가서 악보 ${scores.length}장으로 나눴어요. 악보마다 따로 붙여넣어 주세요.`);
 
   // 출력
@@ -1431,7 +1435,7 @@ function finish(raw, opts) {
   $('resSub').textContent = [artist && '아티스트: ' + artist, raw.info, ytId($('ytUrl').value) && state.source === 'youtube' ? '링크: ' + $('ytUrl').value.trim() : ''].filter(Boolean).join(' | ');
   const noteCount = score.parts.reduce((a, p) => a + parseTrack(p).notes.length, 0);
   $('stats').innerHTML = [
-    ['템포', 'T' + raw.bpm], ['파트', score.parts.length + '개' + (scores.length > 1 ? ` · 악보 ${scores.length}장` : '')],
+    ['빠르기', 'T' + raw.bpm], ['파트', score.parts.length + '개' + (scores.length > 1 ? ` · 악보 ${scores.length}장` : '')],
     ['담긴 길이', fmtTime((score.cut ? score.cutAt : score.totalEnd) * sec64)], ['음표', noteCount + '개'],
   ].map(([k, v]) => `<div class="stat"><span>${k}</span><b>${v}</b></div>`).join('');
   const w = $('warn');
