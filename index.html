@@ -111,6 +111,10 @@
   .res-head h3 span{color:#fbbf24}
   .res-head p{margin:4px 0 0;font-size:12px;color:var(--muted)}
   .hint.tip{color:#fcd34d}
+  /* 칸마다 이름·설명·입력·추천 줄 높이를 맞춤 */
+  .opts{row-gap:0}
+  .opts>div{display:grid;grid-row:span 4;grid-template-rows:subgrid;row-gap:0;align-content:start;margin-bottom:14px}
+  .opts .f{grid-row:1}.opts .desc{grid-row:2;margin:0 0 6px}.opts input,.opts select{grid-row:3}.opts .tip{grid-row:4;margin-bottom:0}
   .hint.tip:empty{display:none}
   .seek{display:flex;align-items:center;gap:10px;flex:1 1 100%;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
   .seek input{--p:0%;flex:1;min-width:0;height:24px;margin:0;background:none;cursor:pointer;-webkit-appearance:none;appearance:none;touch-action:pan-y}
@@ -279,18 +283,18 @@
   <!-- 3. 설정 -->
   <div class="sec">
     <p class="sec-title"><span class="num">3</span>출력 화음 수 <span class="badge" style="margin-left:auto">현재 <b id="chordValue">3</b>파트</span></p>
+    <p class="hint" style="margin:0 0 12px">악기 12종에 맞춰 최대 12파트까지 만들 수 있어요. 게임 악보 1장에는 6파트(멜로디 + 화음 5개)까지 들어가서, 7파트 이상은 악보 2장으로 나눠 드려요. 3화음 악기로 혼자 연주하면 앞의 3파트까지 연주돼요.</p>
     <div class="chords" id="chords"></div>
-    <p class="hint">악기 12종에 맞춰 최대 12파트까지 만들 수 있어요. 게임 악보 1장에는 6파트(멜로디 + 화음 5개)까지 들어가서, 7파트 이상은 악보 2장으로 나눠 드려요. 3화음 악기로 혼자 연주하면 앞의 3파트까지 연주돼요.</p>
     <p class="hint tip" id="tip-tracks"></p>
 
     <details class="adv" open>
       <summary>세부 설정</summary>
       <p class="hint tip" id="tipState" role="status"></p>
-      <div class="grid3" style="margin-top:12px">
+      <div class="grid3 opts" style="margin-top:12px">
         <div>
           <label class="f" for="bpm">템포 (BPM)</label>
+          <p class="hint desc" id="bpmHint">비워두면 자동으로 찾아요.</p>
           <input type="number" id="bpm" min="32" max="255" placeholder="자동">
-          <p class="hint" id="bpmHint">비워두면 자동으로 찾아요.</p>
           <p class="hint tip" id="tip-bpm"></p>
         </div>
         <div>
@@ -304,8 +308,8 @@
         </div>
         <div>
           <label class="f" for="transpose">옥타브 조절</label>
+          <p class="hint desc">12 = 1옥타브 높게, -12 = 1옥타브 낮게</p>
           <input type="number" id="transpose" min="-24" max="24" step="12" value="0">
-          <p class="hint">12 = 1옥타브 높게, -12 = 1옥타브 낮게</p>
           <p class="hint tip" id="tip-transpose"></p>
         </div>
         <div>
@@ -324,7 +328,7 @@
           <p class="hint tip" id="tip-charLimit"></p>
         </div>
       </div>
-      <div class="grid3 audio-only" style="margin-top:12px">
+      <div class="grid3 opts audio-only">
         <div>
           <label class="f" for="sens">AI 음 감지 민감도</label>
           <select id="sens">
@@ -353,8 +357,9 @@
         <label class="chk audio-only"><input type="checkbox" id="melodia"><span>세밀 분석 — 길게 이어지는 음을 더 찾아요 (분석이 느려질 수 있음)</span></label>
       </div>
       <div class="row" style="margin-top:12px">
-        <button class="btn" type="button" id="resetOpts">설정 처음으로 되돌리기</button>
-        <span class="hint" style="margin:0">바꾼 설정은 이 브라우저에 기억돼요. 곡마다 다른 템포와 옥타브 조절은 기억하지 않아요.</span>
+        <button class="btn" type="button" id="applyTips" disabled>추천 적용</button>
+        <button class="btn" type="button" id="resetOpts">설정 초기화</button>
+        <span class="hint" style="margin:0">바꾼 설정은 이 브라우저에 기억돼요. 곡마다 다른 템포와 옥타브 조절, 추천 적용 값은 기억하지 않아요.</span>
       </div>
     </details>
   </div>
@@ -407,7 +412,7 @@
     </ul></details>
     <details><summary>업데이트 내역</summary>
     <ul>
-      <li><b>2026-12-26</b> 유튜브·음원 파일 변환이 더 정확해졌어요. 템포를 소수점까지 찾아 박자가 덜 밀리고, 배음 때문에 잘못 잡힌 높은 음을 걸러요. 미리 듣기에 재생바가 생겨 원하는 부분부터 들을 수 있어요. 음원을 추출하면 세부 설정마다 그 곡에 맞는 추천값을 알려 줘요.</li>
+      <li><b>2026-12-26</b> 유튜브·음원 파일 변환이 더 정확해졌어요. 템포를 소수점까지 찾아 박자가 덜 밀리고, 배음 때문에 잘못 잡힌 높은 음을 걸러요. 미리 듣기에 재생바가 생겨 원하는 부분부터 들을 수 있어요. 음원을 추출하면 세부 설정마다 그 곡에 맞는 추천값을 알려 주고, <b>추천 적용</b>으로 한 번에 넣을 수 있어요.</li>
       <li><b>2026-12-25</b> 세부 설정을 기억해요. 휴대폰에서는 <b>음원 파일</b> 탭이 먼저 열려요. MIDI로 만든 악보를 저장하면 파일 이름이 MIDI 이름과 같게 나와요. <b>후기 및 의견</b> 페이지가 생겼어요.</li>
       <li><b>2026-11-13</b> 유튜브 추출 중 멈춤과 무음을 더 잘 걸러내요. 화면 녹화한 영상 파일도 올릴 수 있어요.</li>
     </ul></details>
@@ -526,11 +531,19 @@ function applyOpts(o) {
   });
   SAVED_CHECKS.forEach(id => { if (typeof o[id] === 'boolean') $(id).checked = o[id]; });
 }
-function saveOpts() { try { localStorage.setItem(OPTS_KEY, JSON.stringify(collectOpts())); } catch (e) {} }
+// 추천 적용으로 바뀐 값은 그 곡에만 쓰므로 기억하지 않음 (직접 다시 바꾼 값은 기억함)
+let applied = null; // { before: 적용 전 설정, after: 적용한 설정, bpm, transpose, song }
+function ownOpts() {
+  const now = collectOpts();
+  if (applied) for (const k in now) if (now[k] === applied.after[k]) now[k] = applied.before[k];
+  return now;
+}
+function saveOpts() { try { localStorage.setItem(OPTS_KEY, JSON.stringify(ownOpts())); } catch (e) {} }
 const DEFAULT_OPTS = collectOpts();
 try { applyOpts(JSON.parse(localStorage.getItem(OPTS_KEY)) || {}); } catch (e) {}
 [...SAVED_VALUES, ...SAVED_CHECKS].forEach(id => $(id).addEventListener('change', saveOpts));
 $('resetOpts').addEventListener('click', () => {
+  applied = null;
   applyOpts(DEFAULT_OPTS);
   $('bpm').value = ''; $('transpose').value = '0';
   try { localStorage.removeItem(OPTS_KEY); } catch (e) {}
@@ -1652,13 +1665,34 @@ function recommend(an, total) {
   return { sens, low, high, bpm: est.bpm, sure: est.confident, tracks, grid, gridWhy, len, transpose, volMel: 13, volAcc };
 }
 
-let tipRun = 0, tipKey = '', tipTimer = 0;
+let tipRun = 0, tipKey = '', tipTimer = 0, tipNow = null;
 function setTips(texts, msg) {
-  TIP_IDS.forEach(id => { $('tip-' + id).textContent = texts && texts[id] ? '이 곡 추천: ' + texts[id] : ''; });
+  TIP_IDS.forEach(id => { $('tip-' + id).textContent = texts && texts[id] ? '추천: ' + texts[id] : ''; });
   $('tipState').textContent = msg || '';
+  if (!texts) tipNow = null;
+  $('applyTips').disabled = !texts;
+}
+$('applyTips').addEventListener('click', () => {
+  const r = tipNow, g = tipRange(); if (!r || !g) return;
+  const before = ownOpts();
+  applyOpts({ tracks: r.tracks, grid: `${r.grid}`, volMel: `${r.volMel}`, volAcc: `${r.volAcc}`, charLimit: '2400', sens: r.sens, lowNote: `${r.low}`, highNote: `${r.high}` });
+  $('bpm').value = r.sure ? r.bpm : '';
+  $('transpose').value = r.transpose;
+  applied = { before, after: collectOpts(), bpm: $('bpm').value, transpose: $('transpose').value, song: g.song };
+  $('applyTips').textContent = '적용 완료!';
+  setTimeout(() => { $('applyTips').textContent = '추천 적용'; }, 1800);
+});
+// 다른 곡으로 바뀌면 앞 곡의 추천값을 거둠
+function dropApplied() {
+  const own = ownOpts(), a = applied;
+  applied = null;
+  applyOpts(own);
+  if ($('bpm').value === a.bpm) $('bpm').value = '';
+  if ($('transpose').value === a.transpose) $('transpose').value = '0';
 }
 function showTips(r, whole) {
   if (!r) return setTips(null, '음이 적어서 추천값을 정하지 못했어요. 지금 설정 그대로 만들어 보세요.');
+  tipNow = r;
   const over = r.len > 2400;
   setTips({
     tracks: `${r.tracks}파트`,
@@ -1671,20 +1705,22 @@ function showTips(r, whole) {
     charLimit: over ? '2400 (곡이 길어 뒷부분이 잘릴 수 있어요)' : `2400 (약 ${r.len.toLocaleString()}자 예상)`,
     sens: { low: '낮음 (음이 아주 많아요)', mid: '보통', high: '높음 (음이 적거나 작아요)' }[r.sens],
     lowNote: midiName(r.low), highNote: midiName(r.high),
-  }, whole ? '곡 전체를 듣고 정한 추천값이에요. 참고용이라 설정은 자동으로 바뀌지 않아요.'
-           : '일부를 먼저 듣고 정한 추천값이에요. 참고용이라 설정은 자동으로 바뀌지 않아요.');
+  }, whole ? '곡 전체를 듣고 정한 추천값이에요. 아래 추천 적용 버튼을 누르면 한 번에 바뀌어요.'
+           : '일부를 먼저 듣고 정한 추천값이에요. 아래 추천 적용 버튼을 누르면 한 번에 바뀌어요.');
 }
 function tipRange() {
   const buf = curBuffer(); if (!buf) return null;
   const sel = state.sel[state.source] || { s: 0, e: buf.duration };
   const a = Math.max(0, Math.min(sel.s, sel.e)), b = Math.min(buf.duration, Math.max(sel.s, sel.e));
   const id = state.source === 'youtube' ? state.recordedId : state.audioFile.name + ':' + state.audioFile.size;
-  return { buf, a, b, key: `${state.source}:${id}:${a.toFixed(2)}:${b.toFixed(2)}` };
+  const song = state.source + ':' + id;
+  return { buf, a, b, song, key: `${song}:${a.toFixed(2)}:${b.toFixed(2)}` };
 }
 function stopTips() { clearTimeout(tipTimer); tipRun++; }
 // 음원이 생기거나 구간이 바뀌면 잠시 뒤 추천값을 찾음
 function scheduleTips() {
   const g = tipRange();
+  if (applied && (!g || g.song !== applied.song)) dropApplied();
   if (g && g.key === tipKey) return;
   stopTips(); tipKey = g ? g.key : ''; setTips(null);
   if (g && g.b - g.a >= 3 && !busy) tipTimer = setTimeout(() => findTips(g), 1000);
@@ -1705,6 +1741,7 @@ async function findTips(g) {
 // 악보를 만들고 나면 이미 끝난 전체 분석으로 추천값을 다시 맞춤
 function refineTips() {
   const g = tipRange(); if (!g || !state.analysis || busy) return;
+  if (!state.analysis.key.endsWith(`:${g.a.toFixed(2)}:${g.b.toFixed(2)}`)) return; // 그새 구간이 바뀜
   tipKey = g.key;
   try { showTips(recommend(state.analysis, state.analysis.duration), true); } catch (e) { console.warn(e); setTips(null); }
 }
