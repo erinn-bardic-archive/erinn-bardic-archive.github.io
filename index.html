@@ -291,9 +291,9 @@
           </select>
         </div>
         <div>
-          <label class="f" for="transpose">조옮김 (반음)</label>
-          <input type="number" id="transpose" min="-24" max="24" step="1" value="0">
-          <p class="hint">12 = 한 옥타브 위</p>
+          <label class="f" for="transpose">옥타브 조절</label>
+          <input type="number" id="transpose" min="-24" max="24" step="12" value="0">
+          <p class="hint">12 = 1옥타브 높게, -12 = 1옥타브 낮게</p>
         </div>
         <div>
           <label class="f" for="volMel">멜로디 볼륨 (1~15)</label>
@@ -335,7 +335,7 @@
       </div>
       <div class="row" style="margin-top:12px">
         <button class="btn" type="button" id="resetOpts">설정 처음으로 되돌리기</button>
-        <span class="hint" style="margin:0">바꾼 설정은 이 브라우저에 기억돼요. 곡마다 다른 템포와 조옮김은 기억하지 않아요.</span>
+        <span class="hint" style="margin:0">바꾼 설정은 이 브라우저에 기억돼요. 곡마다 다른 템포와 옥타브 조절은 기억하지 않아요.</span>
       </div>
     </details>
   </div>
