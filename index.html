@@ -1415,9 +1415,12 @@ async function fromAudio(opts) {
   return { notes: out, bpm, mode: 'auto', warnings, info: label, autoBpm: !opts.bpm };
 }
 
+const DROP_OK = 0.05; // 이만큼까지는 음이 빠져도 충분한 파트 수로 봄
+function keptPct(dropped, total) { return dropped ? Math.min(99, Math.round((1 - dropped / total) * 100)) : 100; }
+
 function finish(raw, opts) {
   const warnings = [...raw.warnings];
-  let trackEvs, dropped = 0;
+  let trackEvs, dropped = 0, total = 0, need = 0; // need: 모든 음을 담는 데 필요한 파트 수
   if (raw.mode === 'map') {
     const q = quantizeNotes(raw.notes, opts.grid);
     const nUse = Math.min(raw.order, opts.tracks);
@@ -1437,7 +1440,8 @@ function finish(raw, opts) {
   } else {
     const q = quantizeNotes(raw.notes.map(n => ({ ...n, src: 0 })), opts.grid);
     const al = allocate(q, opts.tracks);
-    trackEvs = al.tracks; dropped = al.dropped;
+    trackEvs = al.tracks; dropped = al.dropped; total = q.length;
+    if (dropped) for (let n = opts.tracks + 1; n <= MAX_TRACKS && !need; n++) if (!allocate(q, n).dropped) need = n;
   }
   // 끝쪽 빈 파트 제거
   while (trackEvs.length > 1 && !trackEvs[trackEvs.length - 1].length) trackEvs.pop();
@@ -1447,7 +1451,12 @@ function finish(raw, opts) {
   const score = buildScore(trackEvs, { ...opts, bpm: raw.bpm });
   const sec64 = 60 / raw.bpm / 16;
   if (score.cut) warnings.push(`글자수 상한(${opts.limit}자)에 맞추느라 앞부분 ${fmtTime(score.cutAt * sec64)}까지만 담았어요. (전체 ${fmtTime(score.totalEnd * sec64)}) 박자 정밀도를 8분음표로 바꾸거나 파트 수를 줄이면 더 길게 담을 수 있어요.`);
-  if (dropped > 0) warnings.push(`동시에 울리는 음이 많아 ${dropped}개 음은 뺐어요. 파트 수를 늘리면 더 많이 담겨요.`);
+  if (dropped > 0) {
+    const more = need ? `모두 담으려면 ${need}파트로 만들어 보세요.` : '파트 수를 늘리면 더 많이 담겨요.';
+    // 추천 파트 수와 같은 기준: 빠진 음이 5% 이하면 대부분 담긴 것으로 안내
+    warnings.push(total && dropped <= total * DROP_OK ? `음의 약 ${keptPct(dropped, total)}%를 담았어요. 겹친 음 ${dropped}개만 빠졌고, ${more}`
+      : `동시에 울리는 음이 많아 ${dropped}개 음은 뺐어요. ${more}`);
+  }
   const over = score.parts.filter(p => p.length > 2400).length;
   if (over) warnings.push(`2,400자를 넘는 파트가 ${over}개 있어요. 인게임에 붙여넣기가 안 될 수 있어요.`);
 
@@ -1641,7 +1650,8 @@ function recommend(an, total) {
   // 빠지는 음이 5% 이하가 되는 가장 적은 파트 수 (악보 1장 = 6파트까지)
   const q16 = quantizeNotes(pos, 4);
   let tracks = 1;
-  while (tracks < PARTS_PER_SCORE && allocate(q16, tracks).dropped > q16.length * 0.05) tracks++;
+  while (tracks < PARTS_PER_SCORE && allocate(q16, tracks).dropped > q16.length * DROP_OK) tracks++;
+  const kept = keptPct(allocate(q16, tracks).dropped, q16.length);
 
   // 가장 긴 파트의 글자수를 전체 길이로 늘려 어림
   const chars = (grid) => {
@@ -1664,7 +1674,7 @@ function recommend(an, total) {
   // 한꺼번에 울리는 음이 많을수록 화음을 작게
   const thick = notes.reduce((a, n) => a + n.dur, 0) / an.duration;
   const volAcc = thick > 4 ? 8 : thick > 2.5 ? 9 : 10;
-  return { sens, low, high, bpm: est.bpm, sure: est.confident, tracks, grid, gridWhy, len, transpose, volMel: 13, volAcc };
+  return { sens, low, high, bpm: est.bpm, sure: est.confident, tracks, kept, grid, gridWhy, len, transpose, volMel: 13, volAcc };
 }
 
 let tipRun = 0, tipKey = '', tipTimer = 0, tipNow = null;
@@ -1697,7 +1707,7 @@ function showTips(r, whole) {
   tipNow = r;
   const over = r.len > 2400;
   setTips({
-    tracks: `${r.tracks}파트`,
+    tracks: `${r.tracks}파트 (${r.kept === 100 ? '모든 음이' : `음의 약 ${r.kept}%가`} 담겨요)`,
     bpm: `${r.sure ? '' : '약 '}${r.bpm}` + (r.bpm >= 160 ? ` (느린 곡이면 ${Math.round(r.bpm / 2)})` : ''),
     grid: `${r.grid === 8 ? 8 : 16}분음표 (${r.gridWhy})`,
     transpose: r.transpose > 0 ? '12 (멜로디가 낮은 편이에요)' : r.transpose < 0 ? '-12 (멜로디가 높은 편이에요)' : '0 (원래 높이가 알맞아요)',
