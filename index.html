@@ -110,6 +110,8 @@
   .res-head h3{margin:0;font-size:17px}
   .res-head h3 span{color:#fbbf24}
   .res-head p{margin:4px 0 0;font-size:12px;color:var(--muted)}
+  .hint.tip{color:#fcd34d}
+  .hint.tip:empty{display:none}
   .seek{display:flex;align-items:center;gap:10px;flex:1 1 100%;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
   .seek input{--p:0%;flex:1;min-width:0;height:24px;margin:0;background:none;cursor:pointer;-webkit-appearance:none;appearance:none;touch-action:pan-y}
   .seek input::-webkit-slider-runnable-track{height:6px;border-radius:99px;background:linear-gradient(to right,var(--amber) var(--p),var(--line2) var(--p))}
@@ -279,14 +281,17 @@
     <p class="sec-title"><span class="num">3</span>출력 화음 수 <span class="badge" style="margin-left:auto">현재 <b id="chordValue">3</b>파트</span></p>
     <div class="chords" id="chords"></div>
     <p class="hint">악기 12종에 맞춰 최대 12파트까지 만들 수 있어요. 게임 악보 1장에는 6파트(멜로디 + 화음 5개)까지 들어가서, 7파트 이상은 악보 2장으로 나눠 드려요. 3화음 악기로 혼자 연주하면 앞의 3파트까지 연주돼요.</p>
+    <p class="hint tip" id="tip-tracks"></p>
 
     <details class="adv" open>
       <summary>세부 설정</summary>
+      <p class="hint tip" id="tipState" role="status"></p>
       <div class="grid3" style="margin-top:12px">
         <div>
           <label class="f" for="bpm">템포 (BPM)</label>
           <input type="number" id="bpm" min="32" max="255" placeholder="자동">
           <p class="hint" id="bpmHint">비워두면 자동으로 찾아요.</p>
+          <p class="hint tip" id="tip-bpm"></p>
         </div>
         <div>
           <label class="f" for="grid">박자 정밀도</label>
@@ -295,23 +300,28 @@
             <option value="4" selected>16분음표 (권장)</option>
             <option value="2">32분음표 (정밀, 글자 많음)</option>
           </select>
+          <p class="hint tip" id="tip-grid"></p>
         </div>
         <div>
           <label class="f" for="transpose">옥타브 조절</label>
           <input type="number" id="transpose" min="-24" max="24" step="12" value="0">
           <p class="hint">12 = 1옥타브 높게, -12 = 1옥타브 낮게</p>
+          <p class="hint tip" id="tip-transpose"></p>
         </div>
         <div>
           <label class="f" for="volMel">멜로디 볼륨 (1~15)</label>
           <input type="number" id="volMel" min="1" max="15" value="13">
+          <p class="hint tip" id="tip-volMel"></p>
         </div>
         <div>
           <label class="f" for="volAcc">화음 볼륨 (1~15)</label>
           <input type="number" id="volAcc" min="1" max="15" value="10">
+          <p class="hint tip" id="tip-volAcc"></p>
         </div>
         <div>
           <label class="f" for="charLimit">파트당 글자수 상한</label>
           <input type="number" id="charLimit" min="100" max="2400" value="2400">
+          <p class="hint tip" id="tip-charLimit"></p>
         </div>
       </div>
       <div class="grid3 audio-only" style="margin-top:12px">
@@ -322,14 +332,17 @@
             <option value="mid" selected>보통</option>
             <option value="high">높음 (작은 음까지)</option>
           </select>
+          <p class="hint tip" id="tip-sens"></p>
         </div>
         <div>
           <label class="f" for="lowNote">가장 낮은 음</label>
           <select id="lowNote"></select>
+          <p class="hint tip" id="tip-lowNote"></p>
         </div>
         <div>
           <label class="f" for="highNote">가장 높은 음</label>
           <select id="highNote"></select>
+          <p class="hint tip" id="tip-highNote"></p>
         </div>
       </div>
       <div style="margin-top:12px;display:grid;gap:8px">
@@ -394,7 +407,7 @@
     </ul></details>
     <details><summary>업데이트 내역</summary>
     <ul>
-      <li><b>2026-12-26</b> 유튜브·음원 파일 변환이 더 정확해졌어요. 템포를 소수점까지 찾아 박자가 덜 밀리고, 배음 때문에 잘못 잡힌 높은 음을 걸러요. 미리 듣기에 재생바가 생겨 원하는 부분부터 들을 수 있어요.</li>
+      <li><b>2026-12-26</b> 유튜브·음원 파일 변환이 더 정확해졌어요. 템포를 소수점까지 찾아 박자가 덜 밀리고, 배음 때문에 잘못 잡힌 높은 음을 걸러요. 미리 듣기에 재생바가 생겨 원하는 부분부터 들을 수 있어요. 음원을 추출하면 세부 설정마다 그 곡에 맞는 추천값을 알려 줘요.</li>
       <li><b>2026-12-25</b> 세부 설정을 기억해요. 휴대폰에서는 <b>음원 파일</b> 탭이 먼저 열려요. MIDI로 만든 악보를 저장하면 파일 이름이 MIDI 이름과 같게 나와요. <b>후기 및 의견</b> 페이지가 생겼어요.</li>
       <li><b>2026-11-13</b> 유튜브 추출 중 멈춤과 무음을 더 잘 걸러내요. 화면 녹화한 영상 파일도 올릴 수 있어요.</li>
     </ul></details>
@@ -1309,12 +1322,14 @@ async function convert() {
   hideError();
   const opts = readOpts();
   busy = true; $('convertBtn').disabled = true;
+  stopTips();
   try {
     let raw; // {notes:[{s,e,p,v,src}] (64ths), bpm, info, warnings}
     if (state.source === 'midi') raw = fromMidi(opts);
     else raw = await fromAudio(opts);
     if (!raw) return;
     finish(raw, opts);
+    if (state.source !== 'midi') setTimeout(refineTips, 50);
   } catch (e) {
     console.error(e);
     showError(e.message || String(e));
@@ -1583,6 +1598,118 @@ $('seekBar').addEventListener('change', () => {
 });
 
 /* =========================================================
+   곡별 추천 설정 (설명에만 보여 주고, 설정값은 바꾸지 않음)
+   ========================================================= */
+const TIP_IDS = ['tracks', 'bpm', 'grid', 'transpose', 'volMel', 'volAcc', 'charLimit', 'sens', 'lowNote', 'highNote'];
+const TIP_SAMPLE = 20; // 추출 직후에는 가운데 20초만 들어 보고 추천
+// an: AI 분석 결과(frames, onsets, duration), total: 악보로 만들 전체 길이(초)
+function recommend(an, total) {
+  const listen = (sens) => dropGhosts(framesToNotes(an.frames, an.onsets, { ...SENS[sens], melodia: false }));
+  let sens = 'mid', notes = listen('mid');
+  const perSec = notes.length / an.duration;
+  if (perSec < 1.5) { sens = 'high'; notes = listen('high'); }
+  else if (perSec > 14) { sens = 'low'; notes = listen('low'); }
+  if (notes.length < 8) return null;
+
+  // 거의 모든 음(98%)이 들어가는 음역
+  const ps = notes.map(n => n.pitch).sort((a, b) => a - b);
+  const at = (q) => ps[Math.round((ps.length - 1) * q)];
+  const low = Math.max(MIN_MIDI, Math.floor(at(0.01) / 12) * 12);
+  const high = Math.min(MAX_MIDI, Math.ceil(at(0.99) / 12) * 12);
+  notes = notes.filter(n => n.pitch >= low && n.pitch <= high);
+
+  const est = estimateTempo(notes), sec64 = 60 / est.exact / 16;
+  const pos = notes.map(n => ({ s: (n.start - est.offset) / sec64, e: (n.start + n.dur - est.offset) / sec64, p: n.pitch, v: n.vel }));
+  const shift = Math.floor(Math.min(...pos.map(n => n.s)) / 16) * 16;
+  pos.forEach(n => { n.s -= shift; n.e -= shift; });
+
+  // 빠지는 음이 5% 이하가 되는 가장 적은 파트 수 (악보 1장 = 6파트까지)
+  const q16 = quantizeNotes(pos, 4);
+  let tracks = 1;
+  while (tracks < PARTS_PER_SCORE && allocate(q16, tracks).dropped > q16.length * 0.05) tracks++;
+
+  // 가장 긴 파트의 글자수를 전체 길이로 늘려 어림
+  const chars = (grid) => {
+    const evs = allocate(quantizeNotes(pos, grid), tracks).tracks;
+    const parts = buildScore(evs, { bpm: est.bpm, volMel: 13, volAcc: 10, dyn: false, pad: true, fit: false }).parts;
+    return Math.round(Math.max(...parts.map(p => p.length)) * total / an.duration);
+  };
+  // 16분음표 자리에 있는 음이 거의 없으면 8분음표로도 충분함
+  const off8 = pos.filter(n => Math.abs(Math.round(n.s / 4) % 2) === 1).length / pos.length;
+  let grid = 4, len = chars(4), gridWhy = '박자와 글자수가 알맞아요';
+  if (est.confident && off8 < 0.05) { grid = 8; gridWhy = '짧은 음이 거의 없어요'; }
+  else if (len > 2400 && chars(8) <= 2400) { grid = 8; gridWhy = '16분음표면 글자수가 넘쳐요'; }
+  if (grid === 8) len = chars(8);
+
+  // 멜로디(맨 위 파트)의 가운데 높이
+  const mel = allocate(q16, tracks).tracks[0].map(n => n.p).sort((a, b) => a - b);
+  const mid = mel[mel.length >> 1];
+  const transpose = mid < 55 ? 12 : mid > 91 ? -12 : 0;
+
+  // 한꺼번에 울리는 음이 많을수록 화음을 작게
+  const thick = notes.reduce((a, n) => a + n.dur, 0) / an.duration;
+  const volAcc = thick > 4 ? 8 : thick > 2.5 ? 9 : 10;
+  return { sens, low, high, bpm: est.bpm, sure: est.confident, tracks, grid, gridWhy, len, transpose, volMel: 13, volAcc };
+}
+
+let tipRun = 0, tipKey = '', tipTimer = 0;
+function setTips(texts, msg) {
+  TIP_IDS.forEach(id => { $('tip-' + id).textContent = texts && texts[id] ? '이 곡 추천: ' + texts[id] : ''; });
+  $('tipState').textContent = msg || '';
+}
+function showTips(r, whole) {
+  if (!r) return setTips(null, '음이 적어서 추천값을 정하지 못했어요. 지금 설정 그대로 만들어 보세요.');
+  const over = r.len > 2400;
+  setTips({
+    tracks: `${r.tracks}파트`,
+    bpm: !r.sure ? `비워두기 (${r.bpm} 정도로 들리지만 확실하지 않아요)`
+      : r.bpm + (r.bpm >= 160 ? ` (느린 곡이면 ${Math.round(r.bpm / 2)})` : ' (비워두면 자동으로 찾아요)'),
+    grid: `${r.grid === 8 ? 8 : 16}분음표 (${r.gridWhy})`,
+    transpose: r.transpose > 0 ? '12 (멜로디가 낮은 편이에요)' : r.transpose < 0 ? '-12 (멜로디가 높은 편이에요)' : '0 (원래 높이가 알맞아요)',
+    volMel: `${r.volMel}`,
+    volAcc: `${r.volAcc}` + (r.volAcc < 10 ? ' (화음이 많아 조금 작게)' : ''),
+    charLimit: over ? '2400 (곡이 길어 뒷부분이 잘릴 수 있어요)' : `2400 (약 ${r.len.toLocaleString()}자 예상)`,
+    sens: { low: '낮음 (음이 아주 많아요)', mid: '보통', high: '높음 (음이 적거나 작아요)' }[r.sens],
+    lowNote: midiName(r.low), highNote: midiName(r.high),
+  }, whole ? '곡 전체를 듣고 정한 추천값이에요. 참고용이라 설정은 자동으로 바뀌지 않아요.'
+           : '일부를 먼저 듣고 정한 추천값이에요. 참고용이라 설정은 자동으로 바뀌지 않아요.');
+}
+function tipRange() {
+  const buf = curBuffer(); if (!buf) return null;
+  const sel = state.sel[state.source] || { s: 0, e: buf.duration };
+  const a = Math.max(0, Math.min(sel.s, sel.e)), b = Math.min(buf.duration, Math.max(sel.s, sel.e));
+  const id = state.source === 'youtube' ? state.recordedId : state.audioFile.name + ':' + state.audioFile.size;
+  return { buf, a, b, key: `${state.source}:${id}:${a.toFixed(2)}:${b.toFixed(2)}` };
+}
+function stopTips() { clearTimeout(tipTimer); tipRun++; }
+// 음원이 생기거나 구간이 바뀌면 잠시 뒤 추천값을 찾음
+function scheduleTips() {
+  const g = tipRange();
+  if (g && g.key === tipKey) return;
+  stopTips(); tipKey = g ? g.key : ''; setTips(null);
+  if (g && g.b - g.a >= 3 && !busy) tipTimer = setTimeout(() => findTips(g), 1000);
+}
+async function findTips(g) {
+  const run = ++tipRun, check = () => { if (run !== tipRun) throw new Error('stopped'); };
+  $('tipState').textContent = '이 곡에 맞는 추천값을 찾고 있어요…';
+  try {
+    await loadModel(); check();
+    const len = Math.min(TIP_SAMPLE, g.b - g.a), st = (g.a + g.b - len) / 2;
+    const samples = await toMono22k(g.buf, st, st + len); check();
+    const an = await runBasicPitch(samples, check); check();
+    showTips(recommend({ ...an, duration: len }, g.b - g.a), len >= g.b - g.a);
+  } catch (e) {
+    if (run === tipRun) { console.warn(e); setTips(null); tipKey = ''; }
+  }
+}
+// 악보를 만들고 나면 이미 끝난 전체 분석으로 추천값을 다시 맞춤
+function refineTips() {
+  const g = tipRange(); if (!g || !state.analysis || busy) return;
+  tipKey = g.key;
+  try { showTips(recommend(state.analysis, state.analysis.duration), true); } catch (e) { console.warn(e); setTips(null); }
+}
+
+/* =========================================================
    음원 구간 선택 (파형 에디터) + MP3 저장
    ========================================================= */
 function curBuffer() { return state.source === 'youtube' ? state.recorded : state.source === 'audio' ? state.audioBuffer : null; }
@@ -1608,6 +1735,7 @@ function getPeaks(buf, n) {
 }
 function refreshEditor() {
   const buf = curBuffer();
+  scheduleTips();
   $('editor').style.display = buf ? 'block' : 'none';
   if (!buf) return;
   if (!state.sel[state.source]) state.sel[state.source] = { s: 0, e: buf.duration };
@@ -1630,6 +1758,7 @@ function drawWave() {
   for (let t = stepT; t < dur; t += stepT) { const x = (t / dur) * w; g.fillRect(x, h - 6, 1, 6); g.fillText(fmtClock(t).replace(/\.\d$/, ''), x + 2, h - 2); }
 }
 function updateSelUI() {
+  scheduleTips();
   const buf = curBuffer(); if (!buf) return;
   const sel = state.sel[state.source], d = buf.duration;
   const a = Math.min(sel.s, sel.e), b = Math.max(sel.s, sel.e);
@@ -1775,7 +1904,7 @@ function hideError() { $('err').style.display = 'none'; }
 if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)) setSource('audio');
 
 // 테스트/디버그용 노출
-window.MML = { refreshEditor, encodeMp3, parseMidi, framesToNotes, estimateTempo, quantizeNotes, allocate, buildScore, renderTrack, parseMML, parseTrack, splitLen, finish, readOpts, state };
+window.MML = { recommend, refreshEditor, encodeMp3, parseMidi, framesToNotes, estimateTempo, quantizeNotes, allocate, buildScore, renderTrack, parseMML, parseTrack, splitLen, finish, readOpts, state };
 </script>
 <!-- 방문자 통계 (GoatCounter, 쿠키 없음) -->
 <script data-goatcounter="https://erinn-bardic-archive.goatcounter.com/count"
