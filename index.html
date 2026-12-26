@@ -330,6 +330,7 @@
         <label class="chk"><input type="checkbox" id="fit" checked><span>글자수를 넘으면 상한에 맞게 곡 뒷부분을 자동으로 잘라요</span></label>
         <label class="chk"><input type="checkbox" id="pad" checked><span>모든 파트 길이를 똑같이 맞춰요 (합주할 때 한 파트만 먼저 반복되는 문제 방지)</span></label>
         <label class="chk"><input type="checkbox" id="dyn"><span>음 세기(강약)를 볼륨에 반영해요 (글자수 증가)</span></label>
+        <label class="chk audio-only"><input type="checkbox" id="ghost" checked><span>배음 때문에 잘못 잡힌 높은 음을 걸러요 (옥타브 화음이 빠져 들리면 꺼 보세요)</span></label>
         <label class="chk audio-only"><input type="checkbox" id="melodia"><span>세밀 분석 — 길게 이어지는 음을 더 찾아요 (분석이 느려질 수 있음)</span></label>
       </div>
       <div class="row" style="margin-top:12px">
@@ -386,6 +387,7 @@
     </ul></details>
     <details><summary>업데이트 내역</summary>
     <ul>
+      <li><b>2026-12-26</b> 유튜브·음원 파일 변환이 더 정확해졌어요. 템포를 소수점까지 찾아 박자가 덜 밀리고, 배음 때문에 잘못 잡힌 높은 음을 걸러요.</li>
       <li><b>2026-12-25</b> 세부 설정을 기억해요. 휴대폰에서는 <b>음원 파일</b> 탭이 먼저 열려요. MIDI로 만든 악보를 저장하면 파일 이름이 MIDI 이름과 같게 나와요. <b>후기 및 의견</b> 페이지가 생겼어요.</li>
       <li><b>2026-11-13</b> 유튜브 추출 중 멈춤과 무음을 더 잘 걸러내요. 화면 녹화한 영상 파일도 올릴 수 있어요.</li>
     </ul></details>
@@ -485,7 +487,7 @@ function midiName(m) { return `${NOTE_LABEL[m % 12]}${Math.floor(m / 12) - 1} (o
    ========================================================= */
 const OPTS_KEY = 'erinnOpts';
 const SAVED_VALUES = ['grid', 'volMel', 'volAcc', 'charLimit', 'sens', 'lowNote', 'highNote'];
-const SAVED_CHECKS = ['fit', 'pad', 'dyn', 'melodia'];
+const SAVED_CHECKS = ['fit', 'pad', 'dyn', 'ghost', 'melodia'];
 function collectOpts() {
   const o = { tracks: state.tracks };
   SAVED_VALUES.forEach(id => { o[id] = $(id).value; });
@@ -1045,6 +1047,13 @@ function framesToNotes(frames, onsets, opt) {
               .sort((a, b) => a.start - b.start || b.pitch - a.pitch);
 }
 
+// 배음 거르기: 울리고 있는 낮은 음의 배음 자리(1옥타브, 1옥타브+5도, 2옥타브…)에서 약하게 잡힌 음은 헛음으로 보고 뺌
+const GHOST_STEPS = [12, 19, 24, 28, 31], GHOST_RATIO = 0.7;
+function dropGhosts(notes) {
+  return notes.filter(n => !notes.some(q => GHOST_STEPS.includes(n.pitch - q.pitch) &&
+    n.start >= q.start - 0.04 && n.start < q.start + q.dur && n.vel < GHOST_RATIO * q.vel));
+}
+
 const SENS = {
   low:  { onsetThresh: 0.6,  frameThresh: 0.4,  minNoteLen: 11 },
   mid:  { onsetThresh: 0.5,  frameThresh: 0.3,  minNoteLen: 9 },
@@ -1054,28 +1063,36 @@ const SENS = {
 /* =========================================================
    템포 추정 (음 시작점 주기성)
    ========================================================= */
-function estimateTempo(notes) {
-  if (notes.length < 8) return { bpm: 120, offset: 0, confident: false };
+// lo~hi 사이에서 음 시작점이 박에 가장 잘 맞는 템포를 소수점까지 찾음 (긴 곡일수록 촘촘히)
+function scanTempo(notes, lo, hi) {
   const on = notes.map(n => n.start), w = notes.map(n => 0.3 + n.vel);
   const W = w.reduce((a, b) => a + b, 0);
+  const span = Math.max(1, on[on.length - 1] - on[0]);
+  const steps = Math.ceil((hi - lo) / Math.min(0.2, 10 / span));
   let best = null;
-  for (let bpm = 60; bpm <= 200; bpm++) {
-    const P = 60 / bpm;
+  for (let k = 0; k <= steps; k++) {
+    const bpm = lo + (hi - lo) * k / steps, P = 60 / bpm, rate = 2 * Math.PI / P;
     let br = 0, bi = 0, er = 0, ei = 0;
     for (let i = 0; i < on.length; i++) {
-      const a = 2 * Math.PI * on[i] / P;
-      br += w[i] * Math.cos(a); bi += w[i] * Math.sin(a);
-      er += w[i] * Math.cos(2 * a); ei += w[i] * Math.sin(2 * a);
+      const c = Math.cos(on[i] * rate), d = Math.sin(on[i] * rate);
+      br += w[i] * c; bi += w[i] * d;
+      er += w[i] * (c * c - d * d); ei += w[i] * 2 * c * d;
     }
     const beat = Math.hypot(br, bi) / W, eighth = Math.hypot(er, ei) / W;
     const prior = Math.exp(-Math.pow(Math.log2(bpm / 115), 2) / (2 * 0.45 * 0.45));
     const score = (beat + 0.5 * eighth) * (0.6 + 0.4 * prior);
     if (!best || score > best.score) {
       let ph = Math.atan2(bi, br); if (ph < 0) ph += 2 * Math.PI;
-      best = { bpm, score, offset: (ph / (2 * Math.PI)) * P, beat };
+      best = { exact: bpm, score, offset: (ph / (2 * Math.PI)) * P, beat };
     }
   }
-  return { bpm: best.bpm, offset: best.offset, confident: best.beat > 0.25 };
+  return best;
+}
+// near: 사용자가 넣은 BPM. 있으면 그 근처(±0.5)에서만 미세하게 맞춤
+function estimateTempo(notes, near) {
+  if (notes.length < 8) return { bpm: near || 120, exact: near || 120, offset: notes.length ? notes[0].start : 0, confident: false };
+  const best = near ? scanTempo(notes, near - 0.5, near + 0.5) : scanTempo(notes, 60, 200);
+  return { bpm: near || Math.round(best.exact), exact: best.exact, offset: best.offset, confident: best.beat > 0.25 };
 }
 
 /* =========================================================
@@ -1274,7 +1291,7 @@ function readOpts() {
     volAcc: Math.round(Math.max(1, Math.min(15, num('volAcc', 10)))),
     limit: Math.round(Math.max(100, Math.min(2400, num('charLimit', 2400)))),
     fit: $('fit').checked, pad: $('pad').checked, dyn: $('dyn').checked,
-    sens: $('sens').value, melodia: $('melodia').checked,
+    sens: $('sens').value, melodia: $('melodia').checked, ghost: $('ghost').checked,
     lowNote: parseInt($('lowNote').value, 10), highNote: parseInt($('highNote').value, 10),
   };
 }
@@ -1345,20 +1362,15 @@ async function fromAudio(opts) {
   let notes = framesToNotes(state.analysis.frames, state.analysis.onsets, { ...SENS[opts.sens], melodia: opts.melodia });
   const lo = Math.min(opts.lowNote, opts.highNote), hi = Math.max(opts.lowNote, opts.highNote);
   notes = notes.filter(n => n.pitch >= lo && n.pitch <= hi);
+  if (opts.ghost) notes = dropGhosts(notes);
   if (!notes.length) { showError('음을 찾지 못했어요. 민감도를 "높음"으로 바꾸거나 음역 범위를 넓혀 보세요.'); return null; }
   const warnings = [];
   let bpm = opts.bpm, offset = 0;
-  if (!bpm) {
-    const est = estimateTempo(notes);
-    bpm = est.bpm; offset = est.offset;
-    if (!est.confident) warnings.push(`템포를 확실히 찾지 못해 ${bpm}으로 정했어요. 박자가 어색하면 원곡 BPM을 직접 입력해 보세요.`);
-  } else {
-    // 입력된 BPM 기준 박 위치만 맞추기
-    const P = 60 / bpm; let br = 0, bi = 0;
-    for (const n of notes) { const a = 2 * Math.PI * n.start / P; br += Math.cos(a); bi += Math.sin(a); }
-    let ph = Math.atan2(bi, br); if (ph < 0) ph += 2 * Math.PI; offset = ph / (2 * Math.PI) * P;
-  }
-  const sec64 = 60 / bpm / 16;
+  // 음표 위치는 소수점 템포로 계산하고, 악보에는 정수 템포를 적음 (뒤로 갈수록 박자가 밀리는 문제 방지)
+  const est = estimateTempo(notes, bpm);
+  if (!bpm && !est.confident) warnings.push(`템포를 확실히 찾지 못해 ${est.bpm}으로 정했어요. 박자가 어색하면 원곡 BPM을 직접 입력해 보세요.`);
+  bpm = est.bpm; offset = est.offset;
+  const sec64 = 60 / est.exact / 16;
   let out = notes.map(n => ({ s: (n.start - offset) / sec64, e: (n.start + n.dur - offset) / sec64, p: fitRange(n.pitch, opts.transpose), v: n.vel }));
   // 첫 음 앞의 빈 박 제거 (박 단위 유지)
   const first = Math.min(...out.map(n => n.s));
